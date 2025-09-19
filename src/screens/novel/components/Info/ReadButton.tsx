@@ -22,7 +22,11 @@ const ReadButton = ({
 
   const navigateToLastReadChapter = () => {
     if (lastRead) {
-      navigateToChapter(lastRead);
+      // Find the chapter in the chapters array that matches lastRead to get the latest progress data
+      const currentChapter = chapters.find(
+        chapter => chapter.id === lastRead.id,
+      );
+      navigateToChapter(currentChapter || lastRead);
     } else if (chapters.length) {
       navigateToChapter(chapters[0]);
     }
