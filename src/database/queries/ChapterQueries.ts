@@ -249,7 +249,7 @@ export const getPageChaptersBatched = (
   batch: number = 0,
 ) => {
   return db.getAllSync<ChapterInfo>(
-    getPageChaptersQuery(sort, filter, 300, 300 * batch),
+    getPageChaptersQuery(sort, filter, 50000, 50000 * batch),
     novelId,
     page || '1',
   );

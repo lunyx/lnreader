@@ -352,7 +352,7 @@ export const useNovel = (novelOrPath: string | NovelInfo, pluginId: string) => {
 
       setBatchInformation({
         batch: 0,
-        total: Math.floor(chapterCount / 300),
+        total: Math.floor(chapterCount / 50000),
         totalChapters: chapterCount,
       });
       setChapters(newChapters);
