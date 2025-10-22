@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useRef } from 'react';
+import React, { memo, useEffect, useMemo } from 'react';
 import { NativeEventEmitter, NativeModules, StatusBar } from 'react-native';
 import WebView from 'react-native-webview';
 import color from 'color';
@@ -79,7 +79,6 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({ onPress }) => {
   const plugin = getPlugin(novel?.pluginId);
   const pluginCustomJS = `file://${PLUGIN_STORAGE}/${plugin?.id}/custom.js`;
   const pluginCustomCSS = `file://${PLUGIN_STORAGE}/${plugin?.id}/custom.css`;
-  const nextChapterScreenVisible = useRef<boolean>(false);
 
   useEffect(() => {
     const mmkvListener = MMKVStorage.addOnValueChangedListener(key => {
@@ -131,7 +130,6 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({ onPress }) => {
             onPress();
             break;
           case 'next':
-            nextChapterScreenVisible.current = true;
             navigateChapter('NEXT');
             break;
           case 'prev':
@@ -216,24 +214,12 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({ onPress }) => {
             <body class="${
               chapterGeneralSettings.pageReader ? 'page-reader' : ''
             }">
-              <div class="transition-chapter" style="transform: ${
-                nextChapterScreenVisible.current
-                  ? 'translateX(-100%)'
-                  : 'translateX(0%)'
-              };
-              ${chapterGeneralSettings.pageReader ? '' : 'display: none'}"
-              ">${chapter.name}</div>
               <div id="LNReader-chapter">
-                ${html}  
+                ${html}
               </div>
               <div id="reader-ui"></div>
               </body>
               <script>
-                var initialPageReaderConfig = ${JSON.stringify({
-                  nextChapterScreenVisible: nextChapterScreenVisible.current,
-                })};
-
-
                 var initialReaderConfig = ${JSON.stringify({
                   readerSettings,
                   chapterGeneralSettings,

@@ -261,63 +261,15 @@ window.tts = new (function () {
 window.pageReader = new (function () {
   this.page = van.state(0);
   this.totalPages = van.state(0);
-  this.chapterEndingVisible = van.state(
-    initialPageReaderConfig.nextChapterScreenVisible,
-  );
-  this.chapterEnding = document.getElementsByClassName('transition-chapter')[0];
-
-  this.showChapterEnding = (bool, instant, left) => {
-    if (!this.chapterEnding) {
-      this.chapterEnding =
-        document.getElementsByClassName('transition-chapter')[0];
-      if (!this.chapterEnding) return;
-    }
-    this.chapterEnding.style.transition = 'unset';
-    if (bool) {
-      this.chapterEnding.style.transform = `translateX(${left ? -200 : 0}vw)`;
-      requestAnimationFrame(() => {
-        if (!instant) this.chapterEnding.style.transition = '200ms';
-        this.chapterEnding.style.transform = 'translateX(-100vw)';
-      });
-      this.chapterEndingVisible.val = true;
-    } else {
-      if (!instant) this.chapterEnding.style.transition = '200ms';
-      this.chapterEnding.style.transform = `translateX(${left ? -200 : 0}vw)`;
-      this.chapterEndingVisible.val = false;
-    }
-  };
 
   this.movePage = destPage => {
-    if (this.chapterEndingVisible.val) {
-      if (destPage < 0) {
-        this.showChapterEnding(false);
-        return;
-      }
-      if (destPage < this.totalPages.val) {
-        this.showChapterEnding(false, false, true);
-        return;
-      }
-      if (destPage >= this.totalPages.val) {
-        return reader.post({ type: 'next' });
-      }
-    }
     destPage = parseInt(destPage, 10);
     if (destPage < 0) {
-      document.getElementsByClassName('transition-chapter')[0].innerText =
-        reader.prevChapter.name;
-      this.showChapterEnding(true, false, true);
-      setTimeout(() => {
-        reader.post({ type: 'prev' });
-      }, 200);
+      reader.post({ type: 'prev' });
       return;
     }
     if (destPage >= this.totalPages.val) {
-      document.getElementsByClassName('transition-chapter')[0].innerText =
-        reader.nextChapter.name;
-      this.showChapterEnding(true);
-      setTimeout(() => {
-        reader.post({ type: 'next' });
-      }, 200);
+      reader.post({ type: 'next' });
       return;
     }
     this.page.val = destPage;
@@ -394,8 +346,6 @@ function calculatePages() {
         reader.layoutWidth,
       10,
     );
-
-    if (initialPageReaderConfig.nextChapterScreenVisible) return;
 
     pageReader.movePage(
       Math.max(
