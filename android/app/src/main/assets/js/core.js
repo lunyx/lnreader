@@ -347,6 +347,17 @@ function calculatePages() {
       10,
     );
 
+    // For sequential navigation
+    if (initialPageReaderConfig.isSequentialNavigation) {
+      if (initialPageReaderConfig.isSequentialNavigation === 'PREV') {
+        // Going to previous chapter - start at last page
+        pageReader.movePage(pageReader.totalPages.val - 1);
+      }
+      // For 'NEXT', already at page 0 by default, no need to move
+      return;
+    }
+
+    // For jump/continue reading - restore saved progress
     pageReader.movePage(
       Math.max(
         0,

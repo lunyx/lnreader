@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo } from 'react';
+import React, { memo, useEffect, useMemo, useRef } from 'react';
 import { NativeEventEmitter, NativeModules, StatusBar } from 'react-native';
 import WebView from 'react-native-webview';
 import color from 'color';
@@ -79,6 +79,12 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({ onPress }) => {
   const plugin = getPlugin(novel?.pluginId);
   const pluginCustomJS = `file://${PLUGIN_STORAGE}/${plugin?.id}/custom.js`;
   const pluginCustomCSS = `file://${PLUGIN_STORAGE}/${plugin?.id}/custom.css`;
+  const isSequentialNavigation = useRef<'NEXT' | 'PREV' | false>(false);
+
+  // Reset sequential navigation flag when chapter changes
+  useEffect(() => {
+    isSequentialNavigation.current = false;
+  }, [chapter.id]);
 
   useEffect(() => {
     const mmkvListener = MMKVStorage.addOnValueChangedListener(key => {
@@ -130,9 +136,11 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({ onPress }) => {
             onPress();
             break;
           case 'next':
+            isSequentialNavigation.current = 'NEXT';
             navigateChapter('NEXT');
             break;
           case 'prev':
+            isSequentialNavigation.current = 'PREV';
             navigateChapter('PREV');
             break;
           case 'save':
@@ -220,6 +228,10 @@ const WebViewReader: React.FC<WebViewReaderProps> = ({ onPress }) => {
               <div id="reader-ui"></div>
               </body>
               <script>
+                var initialPageReaderConfig = ${JSON.stringify({
+                  isSequentialNavigation: isSequentialNavigation.current,
+                })};
+
                 var initialReaderConfig = ${JSON.stringify({
                   readerSettings,
                   chapterGeneralSettings,
